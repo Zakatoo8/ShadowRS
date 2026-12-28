@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShadowRS — запись видео и откатов для Windows</title>
+  <meta name="description" content="ShadowRS — нативное приложение для Windows 10/11: запись видео и откатов (мгновенных повторов) в ОЗУ, раздельные аудиодорожки программ, аппаратное кодирование NVENC и встроенный плеер.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <style>
+    :root {
+      --bg: #111111;
+      --surface: #171717;
+      --surface-hover: #212121;
+      --border: #262626;
+      --border-strong: #363636;
+      --text: #EAEAEA;
+      --text-sec: #A0A0A0;
+      --text-muted: #767676;
+      --accent: #76B900;
+      --accent-hover: #85CF00;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--text); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    code, kbd, pre {
+      font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand svg { width: 22px; height: 22px; display: block; }
+    .ver {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .top-links {
+      display: flex;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--text-sec);
+    }
+    .top-links a { color: var(--text-sec); }
+    .top-links a:hover { color: var(--text); }
+
+    main { padding: 40px 0 28px; }
+
+    .intro h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+    .intro p {
+      color: var(--text-sec);
+      max-width: 640px;
+      margin-bottom: 22px;
+    }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary {
+      background: var(--accent);
+      color: #0E0E0E;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn-size {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    .meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    details.checksums {
+      font-size: 13px;
+      color: var(--text-sec);
+    }
+    details.checksums summary {
+      cursor: pointer;
+      color: var(--text-muted);
+      user-select: none;
+      width: fit-content;
+    }
+    details.checksums summary:hover { color: var(--text-sec); }
+    details.checksums pre {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--text-sec);
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    section {
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 16.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    dl.spec-list {
+      border-top: 1px solid var(--border);
+    }
+    dl.spec-list > div {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 16px;
+    }
+    dl.spec-list dt {
+      font-weight: 600;
+      color: var(--text);
+    }
+    dl.spec-list dd {
+      color: var(--text-sec);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      background: #141414;
+    }
+    td { color: var(--text-sec); }
+    td.num {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .note {
+      margin-top: 9px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 12px;
+      color: var(--text);
+      background: #101010;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+    }
+
+    .notes-list {
+      list-style: disc;
+      padding-left: 18px;
+      color: var(--text-sec);
+      display: grid;
+      gap: 9px;
+    }
+    .notes-list strong { color: var(--text); font-weight: 600; }
+    .notes-list code {
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding: 20px 0 34px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    footer a { color: var(--text-sec); }
+    .foot-links { display: flex; gap: 16px; }
+
+    @media (max-width: 640px) {
+      dl.spec-list > div {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+      table { font-size: 12.5px; }
+      th, td { padding: 8px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <polygon points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" fill="#181A16" stroke="#4A5244" stroke-width="3"/>
+          <path d="M 39.2 15.6 A 18 18 0 1 1 20.5 18.2" fill="none" stroke="#76B900" stroke-width="3.6" stroke-linecap="round"/>
+          <polygon points="34,12.5 42,16 35.5,20.5" fill="#76B900"/>
+          <polygon points="27,23 41,32 27,41" fill="#F5F5F5"/>
+        </svg>
+        <span>ShadowRS</span>
+        <span class="ver" id="ver-tag">v0.1.0</span>
+      </a>
+      <div class="top-links">
+        <a href="https://github.com/Zakatoo8/ShadowRS/releases/latest" target="_blank" rel="noopener">Релизы</a>
+        <a href="https://github.com/Zakatoo8/ShadowRS" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>ShadowRS</h1>
+      <p>
+        Приложение для записи видео и откатов (мгновенных повторов) на Windows 10/11 (Rust, Direct3D 11, NVENC).
+        Буфер откатов держится в оперативной памяти, не нагружает SSD и сохраняется в MP4 по одной кнопке.
+      </p>
+
+      <div class="downloads">
+        <a class="btn btn-primary" id="setup-link" href="https://github.com/Zakatoo8/ShadowRS/releases/latest/download/ShadowRS-Setup.exe">
+          <span>Скачать ShadowRS-Setup.exe</span>
+          <span class="btn-size" id="setup-size">7.5 МБ</span>
+        </a>
+        <a class="btn btn-secondary" id="portable-link" href="https://github.com/Zakatoo8/ShadowRS/releases/latest/download/shadowrs.exe">
+          <span>shadowrs.exe (портативный)</span>
+          <span class="btn-size" id="portable-size">6.6 МБ</span>
+        </a>
+      </div>
+
+      <div class="meta">
+        Windows 10/11 x64 · Установка в папку пользователя без прав администратора · Без аккаунтов и телеметрии · Лицензия MIT
+      </div>
+
+      <details class="checksums">
+        <summary>Контрольные суммы (SHA-256)</summary>
+        <pre id="sha256-box">ShadowRS-Setup.exe  d7278ad9c4432c131a078780660763f8fa874130dc5a27607eb3f1fe168d34d8
+shadowrs.exe        b21ce87643ee01af87423334a14d882c9122183c2b11deec24bb33bd53e63314</pre>
+      </details>
+    </div>
+
+    <section>
+      <h2>Основные возможности</h2>
+      <dl class="spec-list">
+        <div>
+          <dt>Мгновенный повтор в ОЗУ</dt>
+          <dd>Кольцевой буфер от 15 секунд до 20 минут в оперативной памяти. Автоматический подбор битрейта и ограничение буфера по свободной ОЗУ, чтобы система не уходила в своп.</dd>
+        </div>
+        <div>
+          <dt>Раздельные аудиодорожки</dt>
+          <dd>На Windows 11 отмеченные программы (Discord, браузер, музыка) пишутся в отдельные дорожки MP4. Остальной звук идёт в основную дорожку, микрофон — отдельно.</dd>
+        </div>
+        <div>
+          <dt>Аппаратный кодер и плеер</dt>
+          <dd>AV1 / HEVC / H.264 через NVENC (на AMD и Intel автоматически включается Media Foundation H.264). Встроенный плеер декодирует видео на GPU, режет клипы без перекодирования и сжимает их до 10 или 25 МБ для Discord.</dd>
+        </div>
+        <div>
+          <dt>Сортировка и внешний оверлей</dt>
+          <dd>Видео сохраняются в стандартную папку «Видео» и раскладываются по папкам игр. Оверлей работает как отдельное окно и не внедряется в процесс игры.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Потребление ресурсов</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Режим</th>
+            <th>CPU</th>
+            <th>ОЗУ</th>
+            <th>Примечание</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>В трее (простой)</td>
+            <td class="num">~0%</td>
+            <td class="num">~51 МБ</td>
+            <td>Окно скрыто, цикл сообщений спит</td>
+          </tr>
+          <tr>
+            <td>Открытый оверлей</td>
+            <td class="num">~0.8%</td>
+            <td class="num">~67 МБ</td>
+            <td>Боковая панель и галерея клипов</td>
+          </tr>
+          <tr>
+            <td>Повтор 1440p 60 к/с (AV1)</td>
+            <td class="num">~0.6%</td>
+            <td class="num">~124 МБ + буфер</td>
+            <td>~3.3 мс на кадр (NVENC ASIC), 0 пропусков</td>
+          </tr>
+          <tr>
+            <td>Встроенный плеер (1440p)</td>
+            <td class="num">~1.4%</td>
+            <td class="num">~126 МБ</td>
+            <td>Аппаратное декодирование NVDEC</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Замеры сняты на Windows 11 (24 логических ядра, RTX 4070, 2560×1440). Объём буфера ОЗУ зависит от выбранной длительности повтора и битрейта.</p>
+    </section>
+
+    <section>
+      <h2>Горячие клавиши по умолчанию</h2>
+      <table>
+        <tbody>
+          <tr>
+            <td>Открыть или скрыть оверлей</td>
+            <td class="num"><kbd>Alt+Z</kbd></td>
+          </tr>
+          <tr>
+            <td>Сохранить мгновенный повтор</td>
+            <td class="num"><kbd>Alt+F10</kbd></td>
+          </tr>
+          <tr>
+            <td>Начать или остановить запись</td>
+            <td class="num"><kbd>Alt+F9</kbd></td>
+          </tr>
+          <tr>
+            <td>Сделать снимок экрана (PNG)</td>
+            <td class="num"><kbd>Alt+F1</kbd></td>
+          </tr>
+          <tr>
+            <td>Включить или выключить микрофон</td>
+            <td class="num"><kbd>Alt+M</kbd></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Любую клавишу можно переназначить в «Настройки → Сочетание клавиш».</p>
+    </section>
+
+    <section>
+      <h2>Перед запуском</h2>
+      <ul class="notes-list">
+        <li><strong>Предупреждение SmartScreen.</strong> У исполняемого файла нет платной цифровой подписи, поэтому Windows может показать синее окно защиты. Нажмите «Подробнее» → «Выполнить в любом случае» или соберите проект самостоятельно из исходников.</li>
+        <li><strong>Режим экрана в играх.</strong> Оверлей отображается поверх игр в режимах «Окно без рамки» и «Оконный». В Exclusive Fullscreen панель не перекрывает игру, но горячие клавиши записи и повтора работают в фоне.</li>
+        <li><strong>Видеокарты.</strong> На RTX 40/50 доступен AV1 NVENC, на RTX 20/30 и GTX используется HEVC или H.264 NVENC, на AMD и Intel — аппаратный H.264 через Media Foundation.</li>
+        <li><strong>Разделение звука программ.</strong> Функция опирается на WASAPI Process Loopback (Windows 11). На Windows 10 записывается общий системный звук и микрофон.</li>
+        <li><strong>Диагностика.</strong> При любых проблемах файл журнала находится по пути <code>%APPDATA%\ShadowRS\shadowrs.log</code>.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>ShadowRS · MIT License</span>
+      <div class="foot-links">
+        <a href="https://github.com/Zakatoo8/ShadowRS" target="_blank" rel="noopener">Исходный код</a>
+        <a href="https://github.com/Zakatoo8/ShadowRS/issues" target="_blank" rel="noopener">Сообщить о проблеме</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (async () => {
+      try {
+        const res = await fetch("https://api.github.com/repos/Zakatoo8/ShadowRS/releases/latest");
+        if (!res.ok) return;
+        const rel = await res.json();
+        const ver = document.getElementById("ver-tag");
+        if (ver && rel.tag_name) ver.textContent = rel.tag_name;
+
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const setup = assets.find(a => /^ShadowRS-Setup\.exe$/i.test(a.name));
+        if (setup) {
+          const link = document.getElementById("setup-link");
+          const size = document.getElementById("setup-size");
+          if (link) link.href = setup.browser_download_url;
+          if (size) size.textContent = `${(setup.size / (1024 * 1024)).toFixed(1)} МБ`;
+        }
+        const portable = assets.find(a => /^shadowrs\.exe$/i.test(a.name));
+        if (portable) {
+          const link = document.getElementById("portable-link");
+          const size = document.getElementById("portable-size");
+          if (link) link.href = portable.browser_download_url;
+          if (size) size.textContent = `${(portable.size / (1024 * 1024)).toFixed(1)} МБ`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
