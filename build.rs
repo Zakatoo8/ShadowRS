@@ -1,9 +1,7 @@
-//! Build script for ShadowRS & ShadowRS-Setup:
+//! Build script for ShadowRS:
 //! 1. Procedurally renders the crisp multi-resolution ShadowRS hexagonal `.ico` (`16..256 px` PNG-in-ICO).
 //! 2. Embeds the app icon, `PerMonitorV2` DPI + `asInvoker` manifest, and Win32 `VERSIONINFO` into
-//!    release/debug executables via Windows SDK `rc.exe`.
-//! 3. When building with `--features installer`, compresses `target/release/shadowrs.exe` (or
-//!    `SHADOWRS_PAYLOAD_EXE`) with deflate into `OUT_DIR/shadowrs_payload.deflate` for single-file setup.
+//!    executables via Windows SDK `rc.exe`.
 
 use std::env;
 use std::f32::consts::{FRAC_PI_2, TAU};
@@ -17,7 +15,6 @@ use flate2::Compression;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-env-changed=SHADOWRS_PAYLOAD_EXE");
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR missing"));
 
@@ -53,17 +50,6 @@ fn main() {
 "#;
     fs::write(&manifest_path, manifest_xml).expect("failed to write shadowrs.manifest");
 
-    let is_installer = env::var_os("CARGO_FEATURE_INSTALLER").is_some();
-    let (file_desc, internal_name, orig_filename) = if is_installer {
-        ("ShadowRS Installer", "shadowrs-setup", "ShadowRS-Setup.exe")
-    } else {
-        (
-            "ShadowRS - Instant Replay & Game Recorder",
-            "shadowrs",
-            "shadowrs.exe",
-        )
-    };
-
     let rc_path = out_dir.join("shadowrs.rc");
     let rc_src = format!(
         r#"1 ICON "{ico}"
@@ -82,11 +68,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "ShadowRS"
-            VALUE "FileDescription", "{file_desc}"
+            VALUE "FileDescription", "ShadowRS - Instant Replay & Game Recorder"
             VALUE "FileVersion", "0.1.0.0"
-            VALUE "InternalName", "{internal_name}"
+            VALUE "InternalName", "shadowrs"
             VALUE "LegalCopyright", "MIT License"
-            VALUE "OriginalFilename", "{orig_filename}"
+            VALUE "OriginalFilename", "shadowrs.exe"
             VALUE "ProductName", "ShadowRS"
             VALUE "ProductVersion", "0.1.0"
         END
@@ -121,31 +107,6 @@ END
         }
     } else {
         println!("cargo:warning=Windows SDK rc.exe not found; skipping embedded icon/version resource");
-    }
-
-    // 2. When building with `--features installer`, package compressed shadowrs.exe payload.
-    if env::var_os("CARGO_FEATURE_INSTALLER").is_some() {
-        let payload_out = out_dir.join("shadowrs_payload.deflate");
-        let payload_src = env::var("SHADOWRS_PAYLOAD_EXE")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| {
-                PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap_or_default())
-                    .join("target")
-                    .join("release")
-                    .join("shadowrs.exe")
-            });
-
-        if payload_src.is_file() {
-            println!("cargo:rerun-if-changed={}", payload_src.display());
-            let raw = fs::read(&payload_src).expect("failed to read shadowrs.exe payload");
-            let mut enc = flate2::write::DeflateEncoder::new(Vec::new(), Compression::best());
-            enc.write_all(&raw).expect("deflate payload write failed");
-            let compressed = enc.finish().expect("deflate payload finish failed");
-            fs::write(&payload_out, &compressed).expect("failed to write compressed payload");
-        } else {
-            // Allow `cargo clippy --features installer` before the release payload exists.
-            fs::write(&payload_out, []).expect("failed to write empty placeholder payload");
-        }
     }
 }
 

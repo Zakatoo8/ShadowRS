@@ -3,7 +3,7 @@
 Нативное приложение для Windows 10/11 на Rust, Win32, Direct3D 11, NVENC и egui для записи видео и откатов (мгновенных повторов) в ОЗУ и встроенного монтажа.
 
 - Сайт и скачивание: https://zakatoo8.github.io/ShadowRS/
-- Релизы (`ShadowRS-Setup.exe` и портативный `shadowrs.exe`): https://github.com/Zakatoo8/ShadowRS/releases/latest
+- Релизы (один файл `shadowrs.exe`, без установки): https://github.com/Zakatoo8/ShadowRS/releases/latest
 
 ## Возможности
 
@@ -12,17 +12,14 @@
 - **Раздельные дорожки приложений** через Windows 11 WASAPI Process Loopback: отмеченные программы пишутся в отдельные дорожки MP4, остальной звук сводится в «Основной звук» + отдельная дорожка «Микрофон».
 - **Встроенный аппаратный плеер (NVDEC)** с обрезкой без потерь (с исключением выключенных дорожек) и аппаратным сжатием до 10 МБ или 25 МБ для Discord.
 - **Внешний оверлей `Alt+Z`** без инжекта в процесс игры, сортировка клипов по папкам игр в системной папке «Видео» и ~0% CPU в простое в трее.
+- **Один исполняемый файл** со статическим CRT (без установки `VC++ Redistributable` и прав администратора); автозапуск включается в настройках приложения.
 
 ## Сборка из исходников
 
 Требования: Windows 10/11 x64, Rust (stable, `x86_64-pc-windows-msvc`), Windows 11 SDK (`rc.exe` для вшивания иконки и манифеста).
 
 ```powershell
-# 1. Сборка основного приложения (статический CRT, без зависимости от VCRUNTIME140.dll)
-cargo build --release --bin shadowrs
-
-# 2. Сборка однофайлового установщика ShadowRS-Setup.exe
-cargo build --release --features installer --bin shadowrs-setup
+cargo build --release
 ```
 
 ## Лицензия

@@ -298,24 +298,22 @@
       </p>
 
       <div class="downloads">
-        <a class="btn btn-primary" id="setup-link" href="https://github.com/Zakatoo8/ShadowRS/releases/latest/download/ShadowRS-Setup.exe">
-          <span>Скачать ShadowRS-Setup.exe</span>
-          <span class="btn-size" id="setup-size">7.5 МБ</span>
+        <a class="btn btn-primary" id="app-link" href="https://github.com/Zakatoo8/ShadowRS/releases/latest/download/shadowrs.exe">
+          <span>Скачать shadowrs.exe</span>
+          <span class="btn-size" id="app-size">6.6 МБ</span>
         </a>
-        <a class="btn btn-secondary" id="portable-link" href="https://github.com/Zakatoo8/ShadowRS/releases/latest/download/shadowrs.exe">
-          <span>shadowrs.exe (портативный)</span>
-          <span class="btn-size" id="portable-size">6.6 МБ</span>
+        <a class="btn btn-secondary" href="https://github.com/Zakatoo8/ShadowRS/releases/latest" target="_blank" rel="noopener">
+          <span>Страница релиза</span>
         </a>
       </div>
 
       <div class="meta">
-        Windows 10/11 x64 · Установка в папку пользователя без прав администратора · Без аккаунтов и телеметрии · Лицензия MIT
+        Windows 10/11 x64 · Один файл, без установки и прав администратора · Автозапуск включается в настройках · Лицензия MIT
       </div>
 
       <details class="checksums">
-        <summary>Контрольные суммы (SHA-256)</summary>
-        <pre id="sha256-box">ShadowRS-Setup.exe  d7278ad9c4432c131a078780660763f8fa874130dc5a27607eb3f1fe168d34d8
-shadowrs.exe        b21ce87643ee01af87423334a14d882c9122183c2b11deec24bb33bd53e63314</pre>
+        <summary>Контрольная сумма (SHA-256)</summary>
+        <pre id="sha256-box">shadowrs.exe  03a9b6a7c989787dc5582876f3cad7630c78c26d357d4a745b3f74cd1017e4f4</pre>
       </details>
     </div>
 
@@ -441,19 +439,12 @@ shadowrs.exe        b21ce87643ee01af87423334a14d882c9122183c2b11deec24bb33bd53e6
         if (ver && rel.tag_name) ver.textContent = rel.tag_name;
 
         const assets = Array.isArray(rel.assets) ? rel.assets : [];
-        const setup = assets.find(a => /^ShadowRS-Setup\.exe$/i.test(a.name));
-        if (setup) {
-          const link = document.getElementById("setup-link");
-          const size = document.getElementById("setup-size");
-          if (link) link.href = setup.browser_download_url;
-          if (size) size.textContent = `${(setup.size / (1024 * 1024)).toFixed(1)} МБ`;
-        }
-        const portable = assets.find(a => /^shadowrs\.exe$/i.test(a.name));
-        if (portable) {
-          const link = document.getElementById("portable-link");
-          const size = document.getElementById("portable-size");
-          if (link) link.href = portable.browser_download_url;
-          if (size) size.textContent = `${(portable.size / (1024 * 1024)).toFixed(1)} МБ`;
+        const app = assets.find(a => /^shadowrs\.exe$/i.test(a.name));
+        if (app) {
+          const link = document.getElementById("app-link");
+          const size = document.getElementById("app-size");
+          if (link) link.href = app.browser_download_url;
+          if (size) size.textContent = `${(app.size / (1024 * 1024)).toFixed(1)} МБ`;
         }
       } catch (_) {}
     })();
